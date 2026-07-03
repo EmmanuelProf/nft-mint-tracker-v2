@@ -1,0 +1,1115 @@
+﻿{
+    "updatedAt":  "2026-05-24T20:06:57.147Z",
+    "createdAt":  "2026-05-22T22:22:07.127Z",
+    "id":  "gBWA1KCwezWM59VH",
+    "name":  "NFT Mint Tracker v2 â€” Watchlist + Sold-Out Detection",
+    "active":  true,
+    "isArchived":  false,
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "minutes",
+                                                                           "minutesInterval":  45
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "id":  "1eb28ccc-5897-4453-84f6-05b70c7110df",
+                      "name":  "Every 45 Minutes",
+                      "position":  [
+                                       1664,
+                                       3296
+                                   ],
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.3
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "https://api.reservoir.tools/collections/trending-mints/v1?limit=20\u0026period=24h",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "x-api-key",
+                                                                                         "value":  "demo-api-key"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Accept",
+                                                                                         "value":  "application/json"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "options":  {
+                                                         "timeout":  8000
+                                                     }
+                                     },
+                      "id":  "bd5eda63-9c75-4fe8-b09b-28f8ca14c3bd",
+                      "name":  "Fetch Reservoir Trending Mints",
+                      "position":  [
+                                       1936,
+                                       3152
+                                   ],
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "https://api-mainnet.magiceden.dev/v2/launchpad/collections?offset=0\u0026limit=20",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "User-Agent",
+                                                                                         "value":  "Mozilla/5.0"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Accept",
+                                                                                         "value":  "application/json"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "options":  {
+                                                         "timeout":  8000
+                                                     }
+                                     },
+                      "id":  "025a0b89-62a8-4406-8e7f-39c5d17e0946",
+                      "name":  "Fetch Magic Eden Launchpad",
+                      "position":  [
+                                       1936,
+                                       3312
+                                   ],
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "https://api.opensea.io/api/v2/drops",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "x-api-key",
+                                                                                         "value":  "4b8bdef07f359937290286867c36014d"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "options":  {
+                                                         "timeout":  8000
+                                                     }
+                                     },
+                      "id":  "3aa3b05e-e1ab-40db-8bc0-9aa23b5db93e",
+                      "name":  "Fetch OpenSea Live Drops",
+                      "position":  [
+                                       1936,
+                                       3472
+                                   ],
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const WATCHLIST = [\n  { handle: \u0027unipixnft\u0027,   domain: \u0027unipix.xyz\u0027,   chain: \u0027eth\u0027 },\n  { handle: \u0027manifoldxyz\u0027, domain: \u0027manifold.xyz\u0027, chain: \u0027eth\u0027 },\n  { handle: \u0027zoraxyz\u0027,     domain: \u0027zora.co\u0027,      chain: \u0027eth\u0027 },\n  { handle: \u0027magiceden\u0027,   domain: \u0027magiceden.io\u0027, chain: \u0027sol\u0027 },\n  { handle: \u0027tensorhq\u0027,    domain: \u0027tensor.trade\u0027, chain: \u0027sol\u0027 },\n];\nreturn WATCHLIST.map(w =\u003e ({ json: w }));"
+                                     },
+                      "id":  "7b66999a-106f-4e95-a7bc-72a05685a541",
+                      "name":  "Watchlist Domains",
+                      "position":  [
+                                       1936,
+                                       3632
+                                   ],
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "=https://{{ $json.domain }}",
+                                         "options":  {
+                                                         "timeout":  8000
+                                                     }
+                                     },
+                      "id":  "a9d0f05a-8b12-46f8-ba98-509c5baba351",
+                      "name":  "Fetch Watchlist Pages",
+                      "position":  [
+                                       2144,
+                                       3632
+                                   ],
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const results = [];\nconst seen = new Set();\n\nfunction isFree(price, name, description) {\n  // Numeric price of 0 = free\n  if (price === 0 || price === \u00270\u0027 || price === 0.0) return true;\n  // Explicit free keywords in price string\n  if (typeof price === \u0027string\u0027) {\n    const p = price.toLowerCase();\n    if (p === \u0027free\u0027 || p === \u00270 eth\u0027 || p === \u00270 sol\u0027 || p === \u00270.0 eth\u0027 || p === \u00270.0 sol\u0027) return true;\n  }\n  // Free keyword in name or description\n  const text = ((name || \u0027\u0027) + \u0027 \u0027 + (description || \u0027\u0027)).toLowerCase();\n  if (text.includes(\u0027free mint\u0027) || text.includes(\u0027free drop\u0027) || text.includes(\u00270 eth mint\u0027)) return true;\n  return false;\n}\n\nfunction formatPrice(price, isFreeFlag) {\n  if (isFreeFlag) return \u0027ðŸ†“ FREE\u0027;\n  if (!price || price === \u0027Unknown\u0027) return \u0027ðŸ’° Paid (price TBC)\u0027;\n  return \u0027ðŸ’° \u0027 + price;\n}\n\nfunction add(item) {\n  const key = item.mintLink;\n  if (!key || seen.has(key)) return;\n  seen.add(key);\n  results.push({ json: item });\n}\n\nconst all = $input.all();\n\nfor (const item of all) {\n  const raw = item.json;\n\n  // --- Reservoir trending mints ---\n  if (raw.collections \u0026\u0026 Array.isArray(raw.collections)) {\n    for (const col of raw.collections) {\n      const addr = col.id || col.primaryContract || \u0027\u0027;\n      if (!addr) continue;\n      const chain = col.chainId === 8453 ? \u0027base\u0027 : col.chainId === 137 ? \u0027polygon\u0027 : \u0027eth\u0027;\n      const rawPrice = col.mintPrice;\n      const free = isFree(rawPrice, col.name, col.description);\n      const priceDisplay = formatPrice(rawPrice \u0026\u0026 rawPrice \u003e 0 ? rawPrice + \u0027 ETH\u0027 : null, free);\n      add({\n        name: col.name || \u0027Reservoir mint\u0027,\n        mintLink: \u0027https://magiceden.io/collections/ethereum/\u0027 + addr,\n        chain, source: \u0027Reservoir\u0027, score: 80,\n        price: priceDisplay, isFree: free,\n        reason: \u0027Trending mint on Reservoir (24h)\u0027\n      });\n    }\n  }\n\n  // --- Magic Eden launchpad ---\n  else if (Array.isArray(raw)) {\n    const cutoff = Date.now() - (30 * 24 * 60 * 60 * 1000);\n    for (const col of raw) {\n      const symbol = col.symbol || \u0027\u0027;\n      if (!symbol) continue;\n      const launchTs = col.launchDatetime ? new Date(col.launchDatetime).getTime() : 0;\n      if (launchTs \u0026\u0026 launchTs \u003c cutoff) continue;\n      const now = Date.now();\n      const endTs = col.endDatetime ? new Date(col.endDatetime).getTime() : Infinity;\n      const isLive = launchTs \u003c= now \u0026\u0026 now \u003c= endTs;\n      const rawPrice = col.price;\n      const free = isFree(rawPrice, col.name, col.description);\n      const priceDisplay = formatPrice(rawPrice ? rawPrice + \u0027 SOL\u0027 : null, free);\n      add({\n        name: col.name || symbol,\n        mintLink: \u0027https://magiceden.io/launchpad/solana/\u0027 + symbol,\n        chain: \u0027sol\u0027, source: \u0027Magic Eden\u0027,\n        score: isLive ? 80 : 65,\n        price: priceDisplay, isFree: free,\n        reason: isLive ? \u0027Live Magic Eden mint\u0027 : \u0027Recent Magic Eden mint\u0027\n      });\n    }\n  }\n\n  // --- OpenSea drops ---\n  else if (raw.drops) {\n    for (const drop of (raw.drops || [])) {\n      if (!drop.is_minting) continue;\n      const slug = drop.collection_slug || \u0027\u0027;\n      if (!slug) continue;\n      const rawPrice = drop.mint_price;\n      const free = isFree(rawPrice, drop.collection_name, \u0027\u0027);\n      const priceDisplay = formatPrice(rawPrice ? rawPrice + \u0027 ETH\u0027 : null, free);\n      add({\n        name: drop.collection_name || \u0027OpenSea Drop\u0027,\n        mintLink: drop.opensea_url || (\u0027https://opensea.io/collection/\u0027 + slug),\n        chain: drop.chain || \u0027eth\u0027, source: \u0027OpenSea\u0027, score: 85,\n        price: priceDisplay, isFree: free,\n        reason: \u0027is_minting=true on OpenSea\u0027\n      });\n    }\n  }\n\n  // --- Watchlist scrape ---\n  else if (raw.domain) {\n    const SOLD = [\u0027sold out\u0027,\u0027soldout\u0027,\u0027minting closed\u0027,\u0027mint ended\u0027,\u0027fully minted\u0027];\n    const LIVE = [\u0027mint is live\u0027,\u0027minting now\u0027,\u0027mint open\u0027,\u0027go mint\u0027,\u0027public mint\u0027,\u0027free mint\u0027,\u0027live now\u0027,\u0027mint live\u0027];\n    const html = typeof raw.data === \u0027string\u0027 ? raw.data.toLowerCase() : \u0027\u0027;\n    if (html.length \u003c 50) continue;\n    if (SOLD.some(k =\u003e html.includes(k))) continue;\n    if (!LIVE.some(k =\u003e html.includes(k))) continue;\n    let score = 40;\n    if (html.length \u003e 500) score += 10;\n    if (html.match(/\\d+\\s*\\/\\s*\\d+/)) score += 10;\n    const free = html.includes(\u0027free mint\u0027) || html.includes(\u0027free drop\u0027) || html.includes(\u00270 eth\u0027);\n    if (free) score += 10;\n    add({\n      name: \u0027@\u0027 + (raw.handle || raw.domain),\n      mintLink: \u0027https://\u0027 + raw.domain,\n      chain: raw.chain || \u0027eth\u0027, source: \u0027Watchlist\u0027,\n      score: Math.min(score, 100),\n      price: formatPrice(null, free), isFree: free,\n      reason: \u0027Live keywords on watchlist domain\u0027\n    });\n  }\n}\n\nreturn results.length ? results : [{ json: { empty: true } }];"
+                                     },
+                      "id":  "1bff7f1c-8d43-4911-96bc-54182d4e2ecb",
+                      "name":  "Normalise All Sources",
+                      "position":  [
+                                       2368,
+                                       3376
+                                   ],
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "combinator":  "and",
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "c1",
+                                                                                   "leftValue":  "={{ $json.empty }}",
+                                                                                   "operator":  {
+                                                                                                    "operation":  "notEquals",
+                                                                                                    "type":  "boolean"
+                                                                                                },
+                                                                                   "rightValue":  true
+                                                                               },
+                                                                               {
+                                                                                   "id":  "c2",
+                                                                                   "leftValue":  "={{ $json.score }}",
+                                                                                   "operator":  {
+                                                                                                    "operation":  "gte",
+                                                                                                    "type":  "number"
+                                                                                                },
+                                                                                   "rightValue":  60
+                                                                               }
+                                                                           ],
+                                                            "options":  {
+                                                                            "caseSensitive":  false,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  2
+                                                                        }
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "d74486aa-4229-40e5-91d3-5feb87d0fc40",
+                      "name":  "Filter Score \u003e= 60",
+                      "position":  [
+                                       2608,
+                                       3376
+                                   ],
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.3,
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Uses n8n static data â€” persists to DB, survives restarts\nconst store = $getWorkflowStaticData(\u0027global\u0027);\nif (!store.sentMints) store.sentMints = {};\n\nconst fresh = [];\n\nfor (const item of $input.all()) {\n  const key = item.json.mintLink;\n  if (!key) continue;\n\n  if (store.sentMints[key]) {\n    // Already sent before â€” skip permanently\n    continue;\n  }\n\n  // New mint â€” mark as sent and pass through\n  store.sentMints[key] = Date.now();\n  fresh.push({ json: Object.assign({}, item.json) });\n}\n\nif (!fresh.length) return [{ json: { skipped: true } }];\nreturn fresh;"
+                                     },
+                      "id":  "0a880f12-8faa-4e74-9999-45fbe2fc8339",
+                      "name":  "Dedup â€” Never Resend",
+                      "position":  [
+                                       2832,
+                                       3264
+                                   ],
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "combinator":  "and",
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "c3",
+                                                                                   "leftValue":  "={{ $json.skipped }}",
+                                                                                   "operator":  {
+                                                                                                    "operation":  "notEquals",
+                                                                                                    "type":  "boolean"
+                                                                                                },
+                                                                                   "rightValue":  true
+                                                                               }
+                                                                           ],
+                                                            "options":  {
+                                                                            "caseSensitive":  false,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  2
+                                                                        }
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "3e167eb1-3569-416c-8cd3-1a31475e6c1b",
+                      "name":  "Any New?",
+                      "position":  [
+                                       3056,
+                                       3264
+                                   ],
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.3,
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const mints = $input.all().map(i =\u003e i.json);\nconst sourceBadgeColor = s =\u003e ({\u0027Reservoir\u0027:\u0027#6B21A8\u0027,\u0027Magic Eden\u0027:\u0027#e42575\u0027,\u0027OpenSea\u0027:\u0027#2081e2\u0027,\u0027Watchlist\u0027:\u0027#1D9E75\u0027})[s] || \u0027#888\u0027;\nlet cards = \u0027\u0027;\nfor (const m of mints) {\n  const url = m.mintLink || \u0027\u0027;\n  cards += \u0027\u003cdiv style=\"border:1px solid #e0e0e0;border-radius:8px;padding:16px;margin-bottom:16px;\"\u003e\u0027\n    + \u0027\u003cdiv style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;\"\u003e\u0027\n    + \u0027\u003cspan style=\"font-size:15px;font-weight:bold;color:#111;\"\u003e\u0027 + m.name + \u0027\u003c/span\u003e\u0027\n    + \u0027\u003cspan style=\"background:\u0027 + sourceBadgeColor(m.source) + \u0027;color:#fff;font-size:11px;padding:2px 8px;border-radius:4px;\"\u003e\u0027 + m.source + \u0027\u003c/span\u003e\u0027\n    + \u0027\u003c/div\u003e\u0027\n    + \u0027\u003cp style=\"margin:0 0 4px 0;font-size:13px;color:#666;\"\u003eChain: \u0027 + (m.chain||\u0027\u0027).toUpperCase() + \u0027\u0026nbsp;\u0026nbsp;Price: \u0027 + (m.price||\u0027Unknown\u0027) + \u0027\u0026nbsp;\u0026nbsp;Score: \u003cb\u003e\u0027 + m.score + \u0027\u003c/b\u003e\u003c/p\u003e\u0027\n    + \u0027\u003ctable cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin-top:10px;\"\u003e\u003ctr\u003e\u003ctd style=\"background:#1D9E75;border-radius:6px;padding:0;\"\u003e\u0027\n    + \u0027\u003ca href=\"\u0027 + url + \u0027\" target=\"_blank\" style=\"display:inline-block;padding:10px 24px;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;font-family:Arial,sans-serif;\"\u003eMint now\u003c/a\u003e\u0027\n    + \u0027\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\u0027\n    + \u0027\u003cp style=\"margin:8px 0 0 0;font-size:11px;color:#aaa;word-break:break-all;\"\u003e\u0027 + url + \u0027\u003c/p\u003e\u003c/div\u003e\u0027;\n}\nconst subject = \u0027NFT Tracker - \u0027 + mints.length + \u0027 live mint\u0027 + (mints.length \u003e 1 ? \u0027s\u0027 : \u0027\u0027) + \u0027 found\u0027;\nconst html = \u0027\u003c!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\"\u003e\u0027\n  + \u0027\u003chtml\u003e\u003chead\u003e\u003cmeta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/\u003e\u003c/head\u003e\u0027\n  + \u0027\u003cbody style=\"margin:0;padding:0;font-family:Arial,sans-serif;\"\u003e\u0027\n  + \u0027\u003ctable width=\"600\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"padding:24px;\"\u003e\u0027\n  + \u0027\u003ctr\u003e\u003ctd\u003e\u003ch2 style=\"color:#1D9E75;margin:0 0 4px 0;\"\u003eLive NFT Mints Detected\u003c/h2\u003e\u0027\n  + \u0027\u003cp style=\"color:#888;font-size:12px;margin:0 0 20px 0;\"\u003e\u0027 + new Date().toUTCString() + \u0027\u003c/p\u003e\u003c/td\u003e\u003c/tr\u003e\u0027\n  + \u0027\u003ctr\u003e\u003ctd\u003e\u0027 + cards + \u0027\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\u003c/body\u003e\u003c/html\u003e\u0027;\nreturn [{ json: { subject, html } }];"
+                                     },
+                      "id":  "1a4adf58-77ca-46fb-9135-ea807ec1184f",
+                      "name":  "Build Email",
+                      "position":  [
+                                       3264,
+                                       3072
+                                   ],
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "sendTo":  "ebuanulugwo@gmail.com",
+                                         "subject":  "={{ $json.subject }}",
+                                         "message":  "={{ $json.html }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "3e1edb93-80e5-498e-8d1e-10e4ab0e964a",
+                      "name":  "Send Gmail",
+                      "position":  [
+                                       3488,
+                                       3072
+                                   ],
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2.2,
+                      "webhookId":  "d80cce11-f253-488e-a11d-8c1a7004f5f3",
+                      "credentials":  {
+                                          "gmailOAuth2":  {
+                                                              "id":  "JJpN7w90I2zeBtT6",
+                                                              "name":  "Emma email1"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const mints = $input.all().map(i =\u003e i.json);\n\nconst sourceEmoji = s =\u003e ({\n  \u0027Reservoir\u0027: \u0027ðŸ”µ\u0027,\n  \u0027Magic Eden\u0027: \u0027ðŸŸ£\u0027,\n  \u0027OpenSea\u0027: \u0027ðŸ”·\u0027,\n  \u0027Watchlist\u0027: \u0027ðŸ‘\u0027\n})[s] || \u0027ðŸŸ¡\u0027;\n\nconst chainLabel = c =\u003e ({\n  \u0027eth\u0027: \u0027âŸ  ETH\u0027,\n  \u0027base\u0027: \u0027ðŸ”µ BASE\u0027,\n  \u0027sol\u0027: \u0027â—Ž SOL\u0027,\n  \u0027polygon\u0027: \u0027ðŸŸ£ POLYGON\u0027\n})[c] || (\u0027â›“ \u0027 + (c || \u0027\u0027).toUpperCase());\n\n// HTML-safe escape\nfunction esc(str) {\n  return String(str || \u0027\u0027)\n    .replace(/\u0026/g, \u0027\u0026amp;\u0027)\n    .replace(/\u003c/g, \u0027\u0026lt;\u0027)\n    .replace(/\u003e/g, \u0027\u0026gt;\u0027);\n}\n\nconst now = new Date();\nconst timeStr = now.toUTCString().replace(/:\\d{2} GMT/, \u0027 UTC\u0027);\n\nlet parts = [];\n\n// Header\nparts.push(\n  \u0027\u003cb\u003eðŸš¨ NFT Mint Alert Â· \u0027 + mints.length + \u0027 found Â· \u0027 + timeStr + \u0027\u003c/b\u003e\u0027\n);\n\nfor (const m of mints) {\n  const emoji = sourceEmoji(m.source);\n  const name = esc(m.name);\n  const price = m.isFree\n    ? \u0027\u003cb\u003eðŸ†“ FREE MINT\u003c/b\u003e\u0027\n    : \u0027ðŸ’° \u003cb\u003e\u0027 + esc(m.price || \u0027Paid\u0027) + \u0027\u003c/b\u003e\u0027;\n  const chain = chainLabel(m.chain);\n  const url = m.mintLink || \u0027\u0027;\n\n  parts.push(\n    \u0027\\nâ”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\\n\u0027\n    + emoji + \u0027 \u003cb\u003e\u0027 + name + \u0027\u003c/b\u003e\\n\u0027\n    + \u0027â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\\n\u0027\n    + price + \u0027\\n\u0027\n    + \u0027â›“ Chain: \u0027 + chain + \u0027\\n\u0027\n    + \u0027ðŸ“¡ Source: \u0027 + esc(m.source) + \u0027\\n\u0027\n    + \u0027ðŸ“Š Score: \u0027 + m.score + \u0027\\n\u0027\n    + \u0027ðŸ”— \u003ca href=\"\u0027 + url + \u0027\"\u003eMint now â†’\u003c/a\u003e\u0027\n  );\n}\n\n// Footer\nparts.push(\u0027\\n\\n\u003ci\u003eTracked by NFT Mint Bot Â· Every 45 min\u003c/i\u003e\u0027);\n\nconst text = parts.join(\u0027\\n\u0027);\n\nreturn [{ json: { text } }];"
+                                     },
+                      "id":  "824503c0-cde4-4be0-b941-2948126979b2",
+                      "name":  "Build Telegram Message",
+                      "position":  [
+                                       3264,
+                                       3264
+                                   ],
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "@SHARPEBOUNTIES",
+                                         "text":  "={{ $json.text }}",
+                                         "additionalFields":  {
+                                                                  "appendAttribution":  false,
+                                                                  "disable_web_page_preview":  true,
+                                                                  "parse_mode":  "HTML"
+                                                              }
+                                     },
+                      "id":  "261cfdb7-f726-4501-8a3f-69f4ad886316",
+                      "name":  "Send Telegram",
+                      "position":  [
+                                       3488,
+                                       3264
+                                   ],
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "webhookId":  "ac5433c5-210c-4942-8e7d-0345114f324c",
+                      "credentials":  {
+                                          "telegramApi":  {
+                                                              "id":  "23Bw24DVmNDthkku",
+                                                              "name":  "MINT GUY"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "console.log(\u0027[NFT Tracker v3] No new mints at \u0027 + new Date().toISOString());\nreturn $input.all();"
+                                     },
+                      "id":  "88044a45-afeb-4afb-8eb2-82c59b369b1e",
+                      "name":  "Log No Alerts",
+                      "position":  [
+                                       3264,
+                                       3472
+                                   ],
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## NFT Mint Tracker v3\n\n**Sources:**\n- Reservoir (trending EVM mints)\n- Magic Eden (Solana, 20 newest)\n- OpenSea Drops (is_minting=true)\n- Watchlist (custom domains)\n\n**Telegram Channel Setup:**\n1. Create a bot via @BotFather â†’ copy token\n2. Add bot as Admin to your channel\n3. Get channel ID:\n   - Public channel: use @yourchannel\n   - Private channel: use -100xxxxxxxxxx\n   (forward a msg to @userinfobot)\n4. Paste token in Telegram credential\n5. Replace YOUR_CHANNEL_ID in Send Telegram node\n6. Add Gmail OAuth2 credential âœ…\n7. Activate workflow",
+                                         "height":  380,
+                                         "width":  300
+                                     },
+                      "id":  "42827d9f-ecb3-42a6-a55a-b56b14c94276",
+                      "name":  "Notes",
+                      "position":  [
+                                       1440,
+                                       3072
+                                   ],
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1
+                  }
+              ],
+    "connections":  {
+                        "Every 45 Minutes":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Fetch Reservoir Trending Mints",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Fetch Magic Eden Launchpad",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Fetch OpenSea Live Drops",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Watchlist Domains",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Fetch Reservoir Trending Mints":  {
+                                                               "main":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Normalise All Sources",
+                                                                                    "type":  "main",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                                           },
+                        "Fetch Magic Eden Launchpad":  {
+                                                           "main":  [
+                                                                        [
+                                                                            {
+                                                                                "node":  "Normalise All Sources",
+                                                                                "type":  "main",
+                                                                                "index":  0
+                                                                            }
+                                                                        ]
+                                                                    ]
+                                                       },
+                        "Fetch OpenSea Live Drops":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "Normalise All Sources",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     },
+                        "Watchlist Domains":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Fetch Watchlist Pages",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Fetch Watchlist Pages":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Normalise All Sources",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Normalise All Sources":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Filter Score \u003e= 60",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Filter Score \u003e= 60":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Dedup â€” Never Resend",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ],
+                                                                     [
+                                                                         {
+                                                                             "node":  "Log No Alerts",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    },
+                        "Dedup â€” Never Resend":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Any New?",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   },
+                        "Any New?":  {
+                                         "main":  [
+                                                      [
+                                                          {
+                                                              "node":  "Build Email",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          },
+                                                          {
+                                                              "node":  "Build Telegram Message",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                                      ],
+                                                      [
+                                                          {
+                                                              "node":  "Log No Alerts",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                                      ]
+                                                  ]
+                                     },
+                        "Build Email":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Send Gmail",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Build Telegram Message":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Send Telegram",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   }
+                    },
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  {
+                       "node:Every 2 Minutes":  {
+                                                    "recurrenceRules":  [
+
+                                                                        ]
+                                                },
+                       "node:Every 20 Minutes":  {
+                                                     "recurrenceRules":  [
+
+                                                                         ]
+                                                 },
+                       "node:Every 25 Minutes":  {
+                                                     "recurrenceRules":  [
+
+                                                                         ]
+                                                 },
+                       "node:Every 40 Minutes":  {
+                                                     "recurrenceRules":  [
+
+                                                                         ]
+                                                 },
+                       "node:Every 45 Minutes":  {
+                                                     "recurrenceRules":  [
+
+                                                                         ]
+                                                 },
+                       "global":  {
+                                      "sentMints":  {
+                                                        "https://opensea.io/collection/asmr-animation-ft-emoji-gir":  1779525915733,
+                                                        "https://opensea.io/collection/the-beaks-art":  1779807616263,
+                                                        "https://opensea.io/collection/fc-grails-origins-drop":  1779882315540,
+                                                        "https://opensea.io/collection/the-gh0sts":  1779984015659,
+                                                        "https://opensea.io/collection/corrine-reloaded":  1780065915679
+                                                    }
+                                  }
+                   },
+    "meta":  {
+                 "templateCredsSetupCompleted":  true
+             },
+    "pinData":  {
+
+                },
+    "versionId":  "86b48368-edbc-4c26-a143-d978ed9f418f",
+    "activeVersionId":  "86b48368-edbc-4c26-a143-d978ed9f418f",
+    "triggerCount":  1,
+    "shared":  [
+                   {
+                       "updatedAt":  "2026-05-22T22:22:07.127Z",
+                       "createdAt":  "2026-05-22T22:22:07.127Z",
+                       "role":  "workflow:owner",
+                       "workflowId":  "gBWA1KCwezWM59VH",
+                       "projectId":  "ehqnPwcOoZNA60J8"
+                   }
+               ],
+    "activeVersion":  {
+                          "updatedAt":  "2026-05-23T08:32:02.953Z",
+                          "createdAt":  "2026-05-23T08:31:39.867Z",
+                          "versionId":  "86b48368-edbc-4c26-a143-d978ed9f418f",
+                          "workflowId":  "gBWA1KCwezWM59VH",
+                          "nodes":  [
+                                        {
+                                            "parameters":  {
+                                                               "rule":  {
+                                                                            "interval":  [
+                                                                                             {
+                                                                                                 "field":  "minutes",
+                                                                                                 "minutesInterval":  45
+                                                                                             }
+                                                                                         ]
+                                                                        }
+                                                           },
+                                            "id":  "1eb28ccc-5897-4453-84f6-05b70c7110df",
+                                            "name":  "Every 45 Minutes",
+                                            "position":  [
+                                                             1664,
+                                                             3296
+                                                         ],
+                                            "type":  "n8n-nodes-base.scheduleTrigger",
+                                            "typeVersion":  1.3
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "url":  "https://api.reservoir.tools/collections/trending-mints/v1?limit=20\u0026period=24h",
+                                                               "sendHeaders":  true,
+                                                               "headerParameters":  {
+                                                                                        "parameters":  [
+                                                                                                           {
+                                                                                                               "name":  "x-api-key",
+                                                                                                               "value":  "demo-api-key"
+                                                                                                           },
+                                                                                                           {
+                                                                                                               "name":  "Accept",
+                                                                                                               "value":  "application/json"
+                                                                                                           }
+                                                                                                       ]
+                                                                                    },
+                                                               "options":  {
+                                                                               "timeout":  8000
+                                                                           }
+                                                           },
+                                            "id":  "bd5eda63-9c75-4fe8-b09b-28f8ca14c3bd",
+                                            "name":  "Fetch Reservoir Trending Mints",
+                                            "position":  [
+                                                             1936,
+                                                             3152
+                                                         ],
+                                            "type":  "n8n-nodes-base.httpRequest",
+                                            "typeVersion":  4.4,
+                                            "onError":  "continueRegularOutput"
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "url":  "https://api-mainnet.magiceden.dev/v2/launchpad/collections?offset=0\u0026limit=20",
+                                                               "sendHeaders":  true,
+                                                               "headerParameters":  {
+                                                                                        "parameters":  [
+                                                                                                           {
+                                                                                                               "name":  "User-Agent",
+                                                                                                               "value":  "Mozilla/5.0"
+                                                                                                           },
+                                                                                                           {
+                                                                                                               "name":  "Accept",
+                                                                                                               "value":  "application/json"
+                                                                                                           }
+                                                                                                       ]
+                                                                                    },
+                                                               "options":  {
+                                                                               "timeout":  8000
+                                                                           }
+                                                           },
+                                            "id":  "025a0b89-62a8-4406-8e7f-39c5d17e0946",
+                                            "name":  "Fetch Magic Eden Launchpad",
+                                            "position":  [
+                                                             1936,
+                                                             3312
+                                                         ],
+                                            "type":  "n8n-nodes-base.httpRequest",
+                                            "typeVersion":  4.4,
+                                            "onError":  "continueRegularOutput"
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "url":  "https://api.opensea.io/api/v2/drops",
+                                                               "sendHeaders":  true,
+                                                               "headerParameters":  {
+                                                                                        "parameters":  [
+                                                                                                           {
+                                                                                                               "name":  "x-api-key",
+                                                                                                               "value":  "4b8bdef07f359937290286867c36014d"
+                                                                                                           }
+                                                                                                       ]
+                                                                                    },
+                                                               "options":  {
+                                                                               "timeout":  8000
+                                                                           }
+                                                           },
+                                            "id":  "3aa3b05e-e1ab-40db-8bc0-9aa23b5db93e",
+                                            "name":  "Fetch OpenSea Live Drops",
+                                            "position":  [
+                                                             1936,
+                                                             3472
+                                                         ],
+                                            "type":  "n8n-nodes-base.httpRequest",
+                                            "typeVersion":  4.4,
+                                            "onError":  "continueRegularOutput"
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "jsCode":  "const WATCHLIST = [\n  { handle: \u0027unipixnft\u0027,   domain: \u0027unipix.xyz\u0027,   chain: \u0027eth\u0027 },\n  { handle: \u0027manifoldxyz\u0027, domain: \u0027manifold.xyz\u0027, chain: \u0027eth\u0027 },\n  { handle: \u0027zoraxyz\u0027,     domain: \u0027zora.co\u0027,      chain: \u0027eth\u0027 },\n  { handle: \u0027magiceden\u0027,   domain: \u0027magiceden.io\u0027, chain: \u0027sol\u0027 },\n  { handle: \u0027tensorhq\u0027,    domain: \u0027tensor.trade\u0027, chain: \u0027sol\u0027 },\n];\nreturn WATCHLIST.map(w =\u003e ({ json: w }));"
+                                                           },
+                                            "id":  "7b66999a-106f-4e95-a7bc-72a05685a541",
+                                            "name":  "Watchlist Domains",
+                                            "position":  [
+                                                             1936,
+                                                             3632
+                                                         ],
+                                            "type":  "n8n-nodes-base.code",
+                                            "typeVersion":  2
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "url":  "=https://{{ $json.domain }}",
+                                                               "options":  {
+                                                                               "timeout":  8000
+                                                                           }
+                                                           },
+                                            "id":  "a9d0f05a-8b12-46f8-ba98-509c5baba351",
+                                            "name":  "Fetch Watchlist Pages",
+                                            "position":  [
+                                                             2144,
+                                                             3632
+                                                         ],
+                                            "type":  "n8n-nodes-base.httpRequest",
+                                            "typeVersion":  4.4,
+                                            "onError":  "continueRegularOutput"
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "jsCode":  "const results = [];\nconst seen = new Set();\n\nfunction isFree(price, name, description) {\n  // Numeric price of 0 = free\n  if (price === 0 || price === \u00270\u0027 || price === 0.0) return true;\n  // Explicit free keywords in price string\n  if (typeof price === \u0027string\u0027) {\n    const p = price.toLowerCase();\n    if (p === \u0027free\u0027 || p === \u00270 eth\u0027 || p === \u00270 sol\u0027 || p === \u00270.0 eth\u0027 || p === \u00270.0 sol\u0027) return true;\n  }\n  // Free keyword in name or description\n  const text = ((name || \u0027\u0027) + \u0027 \u0027 + (description || \u0027\u0027)).toLowerCase();\n  if (text.includes(\u0027free mint\u0027) || text.includes(\u0027free drop\u0027) || text.includes(\u00270 eth mint\u0027)) return true;\n  return false;\n}\n\nfunction formatPrice(price, isFreeFlag) {\n  if (isFreeFlag) return \u0027ðŸ†“ FREE\u0027;\n  if (!price || price === \u0027Unknown\u0027) return \u0027ðŸ’° Paid (price TBC)\u0027;\n  return \u0027ðŸ’° \u0027 + price;\n}\n\nfunction add(item) {\n  const key = item.mintLink;\n  if (!key || seen.has(key)) return;\n  seen.add(key);\n  results.push({ json: item });\n}\n\nconst all = $input.all();\n\nfor (const item of all) {\n  const raw = item.json;\n\n  // --- Reservoir trending mints ---\n  if (raw.collections \u0026\u0026 Array.isArray(raw.collections)) {\n    for (const col of raw.collections) {\n      const addr = col.id || col.primaryContract || \u0027\u0027;\n      if (!addr) continue;\n      const chain = col.chainId === 8453 ? \u0027base\u0027 : col.chainId === 137 ? \u0027polygon\u0027 : \u0027eth\u0027;\n      const rawPrice = col.mintPrice;\n      const free = isFree(rawPrice, col.name, col.description);\n      const priceDisplay = formatPrice(rawPrice \u0026\u0026 rawPrice \u003e 0 ? rawPrice + \u0027 ETH\u0027 : null, free);\n      add({\n        name: col.name || \u0027Reservoir mint\u0027,\n        mintLink: \u0027https://magiceden.io/collections/ethereum/\u0027 + addr,\n        chain, source: \u0027Reservoir\u0027, score: 80,\n        price: priceDisplay, isFree: free,\n        reason: \u0027Trending mint on Reservoir (24h)\u0027\n      });\n    }\n  }\n\n  // --- Magic Eden launchpad ---\n  else if (Array.isArray(raw)) {\n    const cutoff = Date.now() - (30 * 24 * 60 * 60 * 1000);\n    for (const col of raw) {\n      const symbol = col.symbol || \u0027\u0027;\n      if (!symbol) continue;\n      const launchTs = col.launchDatetime ? new Date(col.launchDatetime).getTime() : 0;\n      if (launchTs \u0026\u0026 launchTs \u003c cutoff) continue;\n      const now = Date.now();\n      const endTs = col.endDatetime ? new Date(col.endDatetime).getTime() : Infinity;\n      const isLive = launchTs \u003c= now \u0026\u0026 now \u003c= endTs;\n      const rawPrice = col.price;\n      const free = isFree(rawPrice, col.name, col.description);\n      const priceDisplay = formatPrice(rawPrice ? rawPrice + \u0027 SOL\u0027 : null, free);\n      add({\n        name: col.name || symbol,\n        mintLink: \u0027https://magiceden.io/launchpad/solana/\u0027 + symbol,\n        chain: \u0027sol\u0027, source: \u0027Magic Eden\u0027,\n        score: isLive ? 80 : 65,\n        price: priceDisplay, isFree: free,\n        reason: isLive ? \u0027Live Magic Eden mint\u0027 : \u0027Recent Magic Eden mint\u0027\n      });\n    }\n  }\n\n  // --- OpenSea drops ---\n  else if (raw.drops) {\n    for (const drop of (raw.drops || [])) {\n      if (!drop.is_minting) continue;\n      const slug = drop.collection_slug || \u0027\u0027;\n      if (!slug) continue;\n      const rawPrice = drop.mint_price;\n      const free = isFree(rawPrice, drop.collection_name, \u0027\u0027);\n      const priceDisplay = formatPrice(rawPrice ? rawPrice + \u0027 ETH\u0027 : null, free);\n      add({\n        name: drop.collection_name || \u0027OpenSea Drop\u0027,\n        mintLink: drop.opensea_url || (\u0027https://opensea.io/collection/\u0027 + slug),\n        chain: drop.chain || \u0027eth\u0027, source: \u0027OpenSea\u0027, score: 85,\n        price: priceDisplay, isFree: free,\n        reason: \u0027is_minting=true on OpenSea\u0027\n      });\n    }\n  }\n\n  // --- Watchlist scrape ---\n  else if (raw.domain) {\n    const SOLD = [\u0027sold out\u0027,\u0027soldout\u0027,\u0027minting closed\u0027,\u0027mint ended\u0027,\u0027fully minted\u0027];\n    const LIVE = [\u0027mint is live\u0027,\u0027minting now\u0027,\u0027mint open\u0027,\u0027go mint\u0027,\u0027public mint\u0027,\u0027free mint\u0027,\u0027live now\u0027,\u0027mint live\u0027];\n    const html = typeof raw.data === \u0027string\u0027 ? raw.data.toLowerCase() : \u0027\u0027;\n    if (html.length \u003c 50) continue;\n    if (SOLD.some(k =\u003e html.includes(k))) continue;\n    if (!LIVE.some(k =\u003e html.includes(k))) continue;\n    let score = 40;\n    if (html.length \u003e 500) score += 10;\n    if (html.match(/\\d+\\s*\\/\\s*\\d+/)) score += 10;\n    const free = html.includes(\u0027free mint\u0027) || html.includes(\u0027free drop\u0027) || html.includes(\u00270 eth\u0027);\n    if (free) score += 10;\n    add({\n      name: \u0027@\u0027 + (raw.handle || raw.domain),\n      mintLink: \u0027https://\u0027 + raw.domain,\n      chain: raw.chain || \u0027eth\u0027, source: \u0027Watchlist\u0027,\n      score: Math.min(score, 100),\n      price: formatPrice(null, free), isFree: free,\n      reason: \u0027Live keywords on watchlist domain\u0027\n    });\n  }\n}\n\nreturn results.length ? results : [{ json: { empty: true } }];"
+                                                           },
+                                            "id":  "1bff7f1c-8d43-4911-96bc-54182d4e2ecb",
+                                            "name":  "Normalise All Sources",
+                                            "position":  [
+                                                             2368,
+                                                             3376
+                                                         ],
+                                            "type":  "n8n-nodes-base.code",
+                                            "typeVersion":  2
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "conditions":  {
+                                                                                  "combinator":  "and",
+                                                                                  "conditions":  [
+                                                                                                     {
+                                                                                                         "id":  "c1",
+                                                                                                         "leftValue":  "={{ $json.empty }}",
+                                                                                                         "operator":  {
+                                                                                                                          "operation":  "notEquals",
+                                                                                                                          "type":  "boolean"
+                                                                                                                      },
+                                                                                                         "rightValue":  true
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "id":  "c2",
+                                                                                                         "leftValue":  "={{ $json.score }}",
+                                                                                                         "operator":  {
+                                                                                                                          "operation":  "gte",
+                                                                                                                          "type":  "number"
+                                                                                                                      },
+                                                                                                         "rightValue":  60
+                                                                                                     }
+                                                                                                 ],
+                                                                                  "options":  {
+                                                                                                  "caseSensitive":  false,
+                                                                                                  "leftValue":  "",
+                                                                                                  "typeValidation":  "strict",
+                                                                                                  "version":  2
+                                                                                              }
+                                                                              },
+                                                               "options":  {
+
+                                                                           }
+                                                           },
+                                            "id":  "d74486aa-4229-40e5-91d3-5feb87d0fc40",
+                                            "name":  "Filter Score \u003e= 60",
+                                            "position":  [
+                                                             2608,
+                                                             3376
+                                                         ],
+                                            "type":  "n8n-nodes-base.if",
+                                            "typeVersion":  2.3,
+                                            "onError":  "continueErrorOutput"
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "jsCode":  "// Uses n8n static data â€” persists to DB, survives restarts\nconst store = $getWorkflowStaticData(\u0027global\u0027);\nif (!store.sentMints) store.sentMints = {};\n\nconst fresh = [];\n\nfor (const item of $input.all()) {\n  const key = item.json.mintLink;\n  if (!key) continue;\n\n  if (store.sentMints[key]) {\n    // Already sent before â€” skip permanently\n    continue;\n  }\n\n  // New mint â€” mark as sent and pass through\n  store.sentMints[key] = Date.now();\n  fresh.push({ json: Object.assign({}, item.json) });\n}\n\nif (!fresh.length) return [{ json: { skipped: true } }];\nreturn fresh;"
+                                                           },
+                                            "id":  "0a880f12-8faa-4e74-9999-45fbe2fc8339",
+                                            "name":  "Dedup â€” Never Resend",
+                                            "position":  [
+                                                             2832,
+                                                             3264
+                                                         ],
+                                            "type":  "n8n-nodes-base.code",
+                                            "typeVersion":  2
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "conditions":  {
+                                                                                  "combinator":  "and",
+                                                                                  "conditions":  [
+                                                                                                     {
+                                                                                                         "id":  "c3",
+                                                                                                         "leftValue":  "={{ $json.skipped }}",
+                                                                                                         "operator":  {
+                                                                                                                          "operation":  "notEquals",
+                                                                                                                          "type":  "boolean"
+                                                                                                                      },
+                                                                                                         "rightValue":  true
+                                                                                                     }
+                                                                                                 ],
+                                                                                  "options":  {
+                                                                                                  "caseSensitive":  false,
+                                                                                                  "leftValue":  "",
+                                                                                                  "typeValidation":  "strict",
+                                                                                                  "version":  2
+                                                                                              }
+                                                                              },
+                                                               "options":  {
+
+                                                                           }
+                                                           },
+                                            "id":  "3e167eb1-3569-416c-8cd3-1a31475e6c1b",
+                                            "name":  "Any New?",
+                                            "position":  [
+                                                             3056,
+                                                             3264
+                                                         ],
+                                            "type":  "n8n-nodes-base.if",
+                                            "typeVersion":  2.3,
+                                            "onError":  "continueErrorOutput"
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "jsCode":  "const mints = $input.all().map(i =\u003e i.json);\nconst sourceBadgeColor = s =\u003e ({\u0027Reservoir\u0027:\u0027#6B21A8\u0027,\u0027Magic Eden\u0027:\u0027#e42575\u0027,\u0027OpenSea\u0027:\u0027#2081e2\u0027,\u0027Watchlist\u0027:\u0027#1D9E75\u0027})[s] || \u0027#888\u0027;\nlet cards = \u0027\u0027;\nfor (const m of mints) {\n  const url = m.mintLink || \u0027\u0027;\n  cards += \u0027\u003cdiv style=\"border:1px solid #e0e0e0;border-radius:8px;padding:16px;margin-bottom:16px;\"\u003e\u0027\n    + \u0027\u003cdiv style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;\"\u003e\u0027\n    + \u0027\u003cspan style=\"font-size:15px;font-weight:bold;color:#111;\"\u003e\u0027 + m.name + \u0027\u003c/span\u003e\u0027\n    + \u0027\u003cspan style=\"background:\u0027 + sourceBadgeColor(m.source) + \u0027;color:#fff;font-size:11px;padding:2px 8px;border-radius:4px;\"\u003e\u0027 + m.source + \u0027\u003c/span\u003e\u0027\n    + \u0027\u003c/div\u003e\u0027\n    + \u0027\u003cp style=\"margin:0 0 4px 0;font-size:13px;color:#666;\"\u003eChain: \u0027 + (m.chain||\u0027\u0027).toUpperCase() + \u0027\u0026nbsp;\u0026nbsp;Price: \u0027 + (m.price||\u0027Unknown\u0027) + \u0027\u0026nbsp;\u0026nbsp;Score: \u003cb\u003e\u0027 + m.score + \u0027\u003c/b\u003e\u003c/p\u003e\u0027\n    + \u0027\u003ctable cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin-top:10px;\"\u003e\u003ctr\u003e\u003ctd style=\"background:#1D9E75;border-radius:6px;padding:0;\"\u003e\u0027\n    + \u0027\u003ca href=\"\u0027 + url + \u0027\" target=\"_blank\" style=\"display:inline-block;padding:10px 24px;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;font-family:Arial,sans-serif;\"\u003eMint now\u003c/a\u003e\u0027\n    + \u0027\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\u0027\n    + \u0027\u003cp style=\"margin:8px 0 0 0;font-size:11px;color:#aaa;word-break:break-all;\"\u003e\u0027 + url + \u0027\u003c/p\u003e\u003c/div\u003e\u0027;\n}\nconst subject = \u0027NFT Tracker - \u0027 + mints.length + \u0027 live mint\u0027 + (mints.length \u003e 1 ? \u0027s\u0027 : \u0027\u0027) + \u0027 found\u0027;\nconst html = \u0027\u003c!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\"\u003e\u0027\n  + \u0027\u003chtml\u003e\u003chead\u003e\u003cmeta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/\u003e\u003c/head\u003e\u0027\n  + \u0027\u003cbody style=\"margin:0;padding:0;font-family:Arial,sans-serif;\"\u003e\u0027\n  + \u0027\u003ctable width=\"600\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"padding:24px;\"\u003e\u0027\n  + \u0027\u003ctr\u003e\u003ctd\u003e\u003ch2 style=\"color:#1D9E75;margin:0 0 4px 0;\"\u003eLive NFT Mints Detected\u003c/h2\u003e\u0027\n  + \u0027\u003cp style=\"color:#888;font-size:12px;margin:0 0 20px 0;\"\u003e\u0027 + new Date().toUTCString() + \u0027\u003c/p\u003e\u003c/td\u003e\u003c/tr\u003e\u0027\n  + \u0027\u003ctr\u003e\u003ctd\u003e\u0027 + cards + \u0027\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\u003c/body\u003e\u003c/html\u003e\u0027;\nreturn [{ json: { subject, html } }];"
+                                                           },
+                                            "id":  "1a4adf58-77ca-46fb-9135-ea807ec1184f",
+                                            "name":  "Build Email",
+                                            "position":  [
+                                                             3264,
+                                                             3072
+                                                         ],
+                                            "type":  "n8n-nodes-base.code",
+                                            "typeVersion":  2
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "sendTo":  "ebuanulugwo@gmail.com",
+                                                               "subject":  "={{ $json.subject }}",
+                                                               "message":  "={{ $json.html }}",
+                                                               "options":  {
+
+                                                                           }
+                                                           },
+                                            "id":  "3e1edb93-80e5-498e-8d1e-10e4ab0e964a",
+                                            "name":  "Send Gmail",
+                                            "position":  [
+                                                             3488,
+                                                             3072
+                                                         ],
+                                            "type":  "n8n-nodes-base.gmail",
+                                            "typeVersion":  2.2,
+                                            "webhookId":  "d80cce11-f253-488e-a11d-8c1a7004f5f3",
+                                            "credentials":  {
+                                                                "gmailOAuth2":  {
+                                                                                    "id":  "JJpN7w90I2zeBtT6",
+                                                                                    "name":  "Emma email1"
+                                                                                }
+                                                            }
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "jsCode":  "const mints = $input.all().map(i =\u003e i.json);\n\nconst sourceEmoji = s =\u003e ({\n  \u0027Reservoir\u0027: \u0027ðŸ”µ\u0027,\n  \u0027Magic Eden\u0027: \u0027ðŸŸ£\u0027,\n  \u0027OpenSea\u0027: \u0027ðŸ”·\u0027,\n  \u0027Watchlist\u0027: \u0027ðŸ‘\u0027\n})[s] || \u0027ðŸŸ¡\u0027;\n\nconst chainLabel = c =\u003e ({\n  \u0027eth\u0027: \u0027âŸ  ETH\u0027,\n  \u0027base\u0027: \u0027ðŸ”µ BASE\u0027,\n  \u0027sol\u0027: \u0027â—Ž SOL\u0027,\n  \u0027polygon\u0027: \u0027ðŸŸ£ POLYGON\u0027\n})[c] || (\u0027â›“ \u0027 + (c || \u0027\u0027).toUpperCase());\n\n// HTML-safe escape\nfunction esc(str) {\n  return String(str || \u0027\u0027)\n    .replace(/\u0026/g, \u0027\u0026amp;\u0027)\n    .replace(/\u003c/g, \u0027\u0026lt;\u0027)\n    .replace(/\u003e/g, \u0027\u0026gt;\u0027);\n}\n\nconst now = new Date();\nconst timeStr = now.toUTCString().replace(/:\\d{2} GMT/, \u0027 UTC\u0027);\n\nlet parts = [];\n\n// Header\nparts.push(\n  \u0027\u003cb\u003eðŸš¨ NFT Mint Alert Â· \u0027 + mints.length + \u0027 found Â· \u0027 + timeStr + \u0027\u003c/b\u003e\u0027\n);\n\nfor (const m of mints) {\n  const emoji = sourceEmoji(m.source);\n  const name = esc(m.name);\n  const price = m.isFree\n    ? \u0027\u003cb\u003eðŸ†“ FREE MINT\u003c/b\u003e\u0027\n    : \u0027ðŸ’° \u003cb\u003e\u0027 + esc(m.price || \u0027Paid\u0027) + \u0027\u003c/b\u003e\u0027;\n  const chain = chainLabel(m.chain);\n  const url = m.mintLink || \u0027\u0027;\n\n  parts.push(\n    \u0027\\nâ”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\\n\u0027\n    + emoji + \u0027 \u003cb\u003e\u0027 + name + \u0027\u003c/b\u003e\\n\u0027\n    + \u0027â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\\n\u0027\n    + price + \u0027\\n\u0027\n    + \u0027â›“ Chain: \u0027 + chain + \u0027\\n\u0027\n    + \u0027ðŸ“¡ Source: \u0027 + esc(m.source) + \u0027\\n\u0027\n    + \u0027ðŸ“Š Score: \u0027 + m.score + \u0027\\n\u0027\n    + \u0027ðŸ”— \u003ca href=\"\u0027 + url + \u0027\"\u003eMint now â†’\u003c/a\u003e\u0027\n  );\n}\n\n// Footer\nparts.push(\u0027\\n\\n\u003ci\u003eTracked by NFT Mint Bot Â· Every 45 min\u003c/i\u003e\u0027);\n\nconst text = parts.join(\u0027\\n\u0027);\n\nreturn [{ json: { text } }];"
+                                                           },
+                                            "id":  "824503c0-cde4-4be0-b941-2948126979b2",
+                                            "name":  "Build Telegram Message",
+                                            "position":  [
+                                                             3264,
+                                                             3264
+                                                         ],
+                                            "type":  "n8n-nodes-base.code",
+                                            "typeVersion":  2
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "chatId":  "@SHARPEBOUNTIES",
+                                                               "text":  "={{ $json.text }}",
+                                                               "additionalFields":  {
+                                                                                        "appendAttribution":  false,
+                                                                                        "disable_web_page_preview":  true,
+                                                                                        "parse_mode":  "HTML"
+                                                                                    }
+                                                           },
+                                            "id":  "261cfdb7-f726-4501-8a3f-69f4ad886316",
+                                            "name":  "Send Telegram",
+                                            "position":  [
+                                                             3488,
+                                                             3264
+                                                         ],
+                                            "type":  "n8n-nodes-base.telegram",
+                                            "typeVersion":  1.2,
+                                            "webhookId":  "ac5433c5-210c-4942-8e7d-0345114f324c",
+                                            "credentials":  {
+                                                                "telegramApi":  {
+                                                                                    "id":  "23Bw24DVmNDthkku",
+                                                                                    "name":  "MINT GUY"
+                                                                                }
+                                                            }
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "jsCode":  "console.log(\u0027[NFT Tracker v3] No new mints at \u0027 + new Date().toISOString());\nreturn $input.all();"
+                                                           },
+                                            "id":  "88044a45-afeb-4afb-8eb2-82c59b369b1e",
+                                            "name":  "Log No Alerts",
+                                            "position":  [
+                                                             3264,
+                                                             3472
+                                                         ],
+                                            "type":  "n8n-nodes-base.code",
+                                            "typeVersion":  2
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "content":  "## NFT Mint Tracker v3\n\n**Sources:**\n- Reservoir (trending EVM mints)\n- Magic Eden (Solana, 20 newest)\n- OpenSea Drops (is_minting=true)\n- Watchlist (custom domains)\n\n**Telegram Channel Setup:**\n1. Create a bot via @BotFather â†’ copy token\n2. Add bot as Admin to your channel\n3. Get channel ID:\n   - Public channel: use @yourchannel\n   - Private channel: use -100xxxxxxxxxx\n   (forward a msg to @userinfobot)\n4. Paste token in Telegram credential\n5. Replace YOUR_CHANNEL_ID in Send Telegram node\n6. Add Gmail OAuth2 credential âœ…\n7. Activate workflow",
+                                                               "height":  380,
+                                                               "width":  300
+                                                           },
+                                            "id":  "42827d9f-ecb3-42a6-a55a-b56b14c94276",
+                                            "name":  "Notes",
+                                            "position":  [
+                                                             1440,
+                                                             3072
+                                                         ],
+                                            "type":  "n8n-nodes-base.stickyNote",
+                                            "typeVersion":  1
+                                        }
+                                    ],
+                          "connections":  {
+                                              "Every 45 Minutes":  {
+                                                                       "main":  [
+                                                                                    [
+                                                                                        {
+                                                                                            "node":  "Fetch Reservoir Trending Mints",
+                                                                                            "type":  "main",
+                                                                                            "index":  0
+                                                                                        },
+                                                                                        {
+                                                                                            "node":  "Fetch Magic Eden Launchpad",
+                                                                                            "type":  "main",
+                                                                                            "index":  0
+                                                                                        },
+                                                                                        {
+                                                                                            "node":  "Fetch OpenSea Live Drops",
+                                                                                            "type":  "main",
+                                                                                            "index":  0
+                                                                                        },
+                                                                                        {
+                                                                                            "node":  "Watchlist Domains",
+                                                                                            "type":  "main",
+                                                                                            "index":  0
+                                                                                        }
+                                                                                    ]
+                                                                                ]
+                                                                   },
+                                              "Fetch Reservoir Trending Mints":  {
+                                                                                     "main":  [
+                                                                                                  [
+                                                                                                      {
+                                                                                                          "node":  "Normalise All Sources",
+                                                                                                          "type":  "main",
+                                                                                                          "index":  0
+                                                                                                      }
+                                                                                                  ]
+                                                                                              ]
+                                                                                 },
+                                              "Fetch Magic Eden Launchpad":  {
+                                                                                 "main":  [
+                                                                                              [
+                                                                                                  {
+                                                                                                      "node":  "Normalise All Sources",
+                                                                                                      "type":  "main",
+                                                                                                      "index":  0
+                                                                                                  }
+                                                                                              ]
+                                                                                          ]
+                                                                             },
+                                              "Fetch OpenSea Live Drops":  {
+                                                                               "main":  [
+                                                                                            [
+                                                                                                {
+                                                                                                    "node":  "Normalise All Sources",
+                                                                                                    "type":  "main",
+                                                                                                    "index":  0
+                                                                                                }
+                                                                                            ]
+                                                                                        ]
+                                                                           },
+                                              "Watchlist Domains":  {
+                                                                        "main":  [
+                                                                                     [
+                                                                                         {
+                                                                                             "node":  "Fetch Watchlist Pages",
+                                                                                             "type":  "main",
+                                                                                             "index":  0
+                                                                                         }
+                                                                                     ]
+                                                                                 ]
+                                                                    },
+                                              "Fetch Watchlist Pages":  {
+                                                                            "main":  [
+                                                                                         [
+                                                                                             {
+                                                                                                 "node":  "Normalise All Sources",
+                                                                                                 "type":  "main",
+                                                                                                 "index":  0
+                                                                                             }
+                                                                                         ]
+                                                                                     ]
+                                                                        },
+                                              "Normalise All Sources":  {
+                                                                            "main":  [
+                                                                                         [
+                                                                                             {
+                                                                                                 "node":  "Filter Score \u003e= 60",
+                                                                                                 "type":  "main",
+                                                                                                 "index":  0
+                                                                                             }
+                                                                                         ]
+                                                                                     ]
+                                                                        },
+                                              "Filter Score \u003e= 60":  {
+                                                                              "main":  [
+                                                                                           [
+                                                                                               {
+                                                                                                   "node":  "Dedup â€” Never Resend",
+                                                                                                   "type":  "main",
+                                                                                                   "index":  0
+                                                                                               }
+                                                                                           ],
+                                                                                           [
+                                                                                               {
+                                                                                                   "node":  "Log No Alerts",
+                                                                                                   "type":  "main",
+                                                                                                   "index":  0
+                                                                                               }
+                                                                                           ]
+                                                                                       ]
+                                                                          },
+                                              "Dedup â€” Never Resend":  {
+                                                                             "main":  [
+                                                                                          [
+                                                                                              {
+                                                                                                  "node":  "Any New?",
+                                                                                                  "type":  "main",
+                                                                                                  "index":  0
+                                                                                              }
+                                                                                          ]
+                                                                                      ]
+                                                                         },
+                                              "Any New?":  {
+                                                               "main":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Build Email",
+                                                                                    "type":  "main",
+                                                                                    "index":  0
+                                                                                },
+                                                                                {
+                                                                                    "node":  "Build Telegram Message",
+                                                                                    "type":  "main",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ],
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Log No Alerts",
+                                                                                    "type":  "main",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                                           },
+                                              "Build Email":  {
+                                                                  "main":  [
+                                                                               [
+                                                                                   {
+                                                                                       "node":  "Send Gmail",
+                                                                                       "type":  "main",
+                                                                                       "index":  0
+                                                                                   }
+                                                                               ]
+                                                                           ]
+                                                              },
+                                              "Build Telegram Message":  {
+                                                                             "main":  [
+                                                                                          [
+                                                                                              {
+                                                                                                  "node":  "Send Telegram",
+                                                                                                  "type":  "main",
+                                                                                                  "index":  0
+                                                                                              }
+                                                                                          ]
+                                                                                      ]
+                                                                         }
+                                          },
+                          "authors":  "Ebuka Anulugwo",
+                          "name":  "Version 86b48368",
+                          "description":  "",
+                          "autosaved":  true
+                      },
+    "tags":  [
+
+             ]
+}
